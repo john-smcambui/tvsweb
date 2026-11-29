@@ -1,0 +1,6 @@
+#!/bin/sh
+# Roda com o Openbox já no ar: tela sempre ligada, cursor escondido e o agente.
+xset s off s noblank -dpms 2>/dev/null
+command -v unclutter >/dev/null && unclutter -idle 3 -root &
+systemctl --user import-environment DISPLAY XAUTHORITY
+systemctl --user restart inovatech-kiosk-agent.service

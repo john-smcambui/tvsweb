@@ -1,0 +1,19 @@
+#!/bin/sh
+# Cria o usuário quiosque se faltar (idempotente) e acerta o arquivo do token.
+# Roda no boot (inovatech-autologin) e no install.sh. A imagem da ISO NÃO leva o
+# usuário pronto: com qualquer UID 1000-59999 no /etc/passwd o live (casper/user-setup)
+# acha que já há um usuário e não cria o dele, e a sessão do live não abre.
+set -e
+U=quiosque
+if ! id "$U" >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash --comment "Quiosque Inova Tech" "$U"
+    passwd --lock "$U" >/dev/null       # sem senha: só entra pelo autologin
+fi
+usermod -aG audio,video "$U"
+[ -f /etc/inovatech/token ] || install -m 0600 /dev/null /etc/inovatech/token
+chown "$U:$U" /etc/inovatech/token
+chmod 0600 /etc/inovatech/token
+# servidor digitado na tela de pareamento (vazio = o do agent.conf)
+[ -f /etc/inovatech/servidor ] || install -m 0600 /dev/null /etc/inovatech/servidor
+chown "$U:$U" /etc/inovatech/servidor
+chmod 0600 /etc/inovatech/servidor

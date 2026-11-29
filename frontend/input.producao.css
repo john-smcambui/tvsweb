@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* O <select> de velocidade do player usa texto branco (classe Tailwind
+   text-white) para combinar com o fundo escuro dos controles quando
+   fechado — mas o popup nativo de opções do navegador não herda essa cor
+   de forma confiável (renderiza com fundo branco do SO em vários
+   browsers/OS), o que deixava as opções brancas sobre fundo branco,
+   ilegíveis. Força texto preto em fundo branco só dentro do popup. */
+#player-speed option {
+  color: #000;
+  background-color: #fff;
+}
+
+/* Mesmo problema do #player-speed acima: os selects de loja/câmera/canal
+   do mosaico ao vivo usam texto branco sobre fundo escuro (combina com o
+   resto do tile), mas o popup nativo de opções não herda isso de forma
+   confiável — força texto preto em fundo branco só dentro do popup. */
+.live-tile-loja-select option,
+.live-tile-dvr-select option,
+.live-tile-channel-select option {
+  color: #000;
+  background-color: #fff;
+}
+
+/* `h-screen` (100vh) não considera a barra de endereço do navegador móvel
+   aparecendo/sumindo (celulares e o coletor Zebra MC2200 rodam Chrome/
+   WebView) — o conteúdo pode ficar cortado embaixo. `100dvh` (viewport
+   dinâmico) resolve isso; navegador sem suporte simplesmente ignora esta
+   regra e mantém o `height:100vh` do Tailwind. Especificidade
+   `body.h-screen` (maior que a classe `.h-screen` sozinha) garante que
+   esta regra vence independente da ordem no CSS gerado. */
+body.h-screen {
+  height: 100dvh;
+}
+
+/* Alvos de toque maiores em telas estreitas (celular e coletor Zebra
+   MC2200, 480x800, uso só por toque) — a maioria dos <select>/<input> do
+   app usa só o padding padrão do navegador (pequeno demais pra dedo/
+   coletor). Não se aplica dentro do mosaico Ao Vivo (.live-tile-*), que é
+   compacto de propósito (overlay pequeno sobre o vídeo da câmera). */
+@media (max-width: 639px) {
+  select:not([class*="live-tile-"]),
+  input[type="text"]:not([class*="live-tile-"]),
+  input[type="password"],
+  input[type="datetime-local"],
+  input[type="number"] {
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* Tabela -> lista de cards abaixo de 640px (aba DVRs, Manutenção,
+   Gravações, Incidentes): mantém o mesmo <table>/<tr>/<td> gerado pelo JS
+   (ver `data-label` em cada <td>, usado aqui pra reconstruir o rótulo da
+   coluna sem <thead>) — nenhuma tabela nova, só reapresentação via CSS. */
+@media (max-width: 639px) {
+  .responsive-table thead {
+    display: none;
+  }
+  .responsive-table,
+  .responsive-table tbody,
+  .responsive-table tr {
+    display: block;
+    width: 100%;
+  }
+  .responsive-table tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .responsive-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .responsive-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0 !important;
+    border: none !important;
+    text-align: right;
+  }
+  .responsive-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #64748b;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  /* Célula sem data-label (ex.: "Nenhum DVR cadastrado" com colspan) não
+     ganha um rótulo vazio na frente. */
+  .responsive-table td:not([data-label]) {
+    justify-content: flex-start;
+  }
+  .responsive-table td:not([data-label])::before {
+    content: none;
+  }
+  /* Coluna de Ações vira uma fileira de botões maiores (toque), não um
+     texto pequeno colado — sobrescreve o `text-right`/`space-x-*` do
+     desktop, que não faz sentido empilhado num card. */
+  .responsive-table td[data-label="Ações"] {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .responsive-table td[data-label="Ações"] > * {
+    margin: 0 !important;
+    padding: 0.5rem 0.25rem;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   TEMA DA PRODUÇÃO (o mesmo visual do DVRweb da produção: menu azul #2b4c9b,
+   cartões brancos). O staging usa input.css (tema "Sala de rack", ainda em
+   avaliação). As classes abaixo são as mesmas que o HTML/JS usam no rack, aqui
+   desenhadas no padrão da produção. Gerar:
+     npx tailwindcss@3 -c tailwind.producao.config.js -i input.producao.css -o styles.producao.css --minify
+   ------------------------------------------------------------------------- */
+
+/* menu e topo como no DVRweb da produção */
+#sidebar { @apply bg-[#2b4c9b]; }
+#sidebar-header { @apply h-16 px-3 border-b border-white/10; }
+.dvr-brand-icon { @apply h-8 w-8 rounded-lg bg-white/15 text-white; }
+.dvr-brand-name { @apply font-semibold text-sm; }
+.dvr-brand-sub { @apply text-[11px] text-blue-200; }
+#dvr-topbar { @apply bg-white border-b border-slate-200 px-4 sm:px-6 py-3 sm:py-4; }
+#page-title { @apply text-lg font-semibold text-slate-800; }
+#page-subtitle { @apply text-xs text-slate-400; }
+#dvr-content { @apply p-4 sm:p-6; }
+
+/* botões de ação: o azul da produção no lugar do azul do rack */
+.bg-\[\#1f64c8\] { background-color: #2b4c9b; }
+.hover\:bg-\[\#1a54a8\]:hover, .bg-\[\#1a54a8\] { background-color: #213c7c; }
+.text-\[\#1f64c8\] { color: #2b4c9b; }
+
+/* aba TVs: LED de status, código de pareamento e editor do mosaico (a TV desenhada) */
+.tv-led { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+.tv-led--on { background: #10b981; box-shadow: 0 0 0 2px #d1fae5; }
+input.tv-code-input { font-size: 28px; font-weight: 700; letter-spacing: .32em; text-align: center; text-transform: uppercase; padding: 6px 11px 6px calc(11px + .32em); }
+.tv-bezel { position: relative; padding: 12px 12px 24px; border-radius: 0.75rem; background: #1e293b; }
+.tv-bezel::after { content: ""; position: absolute; bottom: 9px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #10b981; }
+.tv-screen { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: #000; }
+.tv-screen__tile { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; padding: 10px; background: #0f172a; }
+.tv-screen__pos { position: absolute; top: 6px; left: 8px; font-size: 15px; font-weight: 700; line-height: 1; color: #94a3b8; }
+@media (max-width: 639px) { .tv-screen { grid-template-columns: 1fr; } .tv-screen__tile { aspect-ratio: auto; padding: 30px 10px 10px; } }
+
+/* TV'sWEB: ações de gestão só para Administrador/Diretor (a API também recusa com 403) */
+.sem-gestao .manager-only { display: none !important; }
+
+/* MediaWeb: bolinha de status, área de envio, miniaturas e item sendo arrastado */
+.mw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; background: #94a3b8; }
+.mw-dot--atualizada { background: #10b981; box-shadow: 0 0 0 2px #d1fae5; }
+.mw-dot--desatualizada { background: #f59e0b; box-shadow: 0 0 0 2px #fef3c7; }
+.mw-dot--offline { background: #94a3b8; }
+.mw-drop { border: 1.5px dashed #cbd5e1; background: #f8fafc; }
+.mw-drop:hover, .mw-drop.is-over { border-color: #2b4c9b; background: #eef2fb; }
+.mw-thumb { position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 0.5rem; overflow: hidden; background: #0f172a; flex: none; }
+.mw-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mw-thumb__n { position: absolute; left: 4px; top: 3px; font: 700 12px/1 sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
+.mw-thumb__tipo { position: absolute; right: 4px; bottom: 3px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); border-radius: 2px; padding: 0 4px; }
+.mw-thumb.is-tocando { box-shadow: 0 0 0 2px #10b981; }
+.mw-thumb.is-erro { box-shadow: 0 0 0 2px #ef4444; }
+.mw-item.is-dragging { opacity: .4; }
+.mw-item.is-over { box-shadow: inset 0 2px 0 #2b4c9b; }
+.mw-orient { border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 10px 8px; text-align: center; cursor: pointer; background: #fff; }
+.mw-orient:has(input:checked) { border-color: #2b4c9b; box-shadow: inset 0 0 0 1px #2b4c9b; background: #eef2fb; }
+.mw-orient__tela { display: inline-block; background: #1e293b; border-radius: 2px; position: relative; }
+.mw-orient__tela::after { content: ""; position: absolute; left: 50%; top: 22%; width: 0; height: 0; transform: translateX(-50%);
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #f59e0b; }
+
+/* Quiosques: LED de erro e de "sem carga", seletor segmentado, selo do tipo e ícone */
+.mw-dot--erro { background: #ef4444; box-shadow: 0 0 0 2px #fee2e2; }
+.mw-dot--vazio { background: transparent; box-shadow: inset 0 0 0 2px #f59e0b; }
+.kq-seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #fff; }
+.kq-seg > button, .kq-seg > label > span { display: block; padding: 6px 14px; font-size: 13px; font-weight: 500; color: #475569; cursor: pointer; }
+.kq-seg > * + * { border-left: 1px solid #cbd5e1; }
+.kq-seg > button.is-on, .kq-seg input:checked + span { background: #1f64c8; color: #fff; }
+.kq-seg input:focus-visible + span { outline: 2px solid #1f64c8; outline-offset: -2px; }
+.kq-tipo { display: inline-block; padding: 1px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+.kq-tipo--web { color: #1d4ed8; background: #dbeafe; }
+.kq-tipo--nativo { color: #334155; background: #f1f5f9; }
+.kq-icone { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 15px; line-height: 1; flex: none; object-fit: contain; }

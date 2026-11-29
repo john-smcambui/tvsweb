@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* O <select> de velocidade do player usa texto branco (classe Tailwind
+   text-white) para combinar com o fundo escuro dos controles quando
+   fechado — mas o popup nativo de opções do navegador não herda essa cor
+   de forma confiável (renderiza com fundo branco do SO em vários
+   browsers/OS), o que deixava as opções brancas sobre fundo branco,
+   ilegíveis. Força texto preto em fundo branco só dentro do popup. */
+#player-speed option {
+  color: #000;
+  background-color: #fff;
+}
+
+/* Mesmo problema do #player-speed acima: os selects de loja/câmera/canal
+   do mosaico ao vivo usam texto branco sobre fundo escuro (combina com o
+   resto do tile), mas o popup nativo de opções não herda isso de forma
+   confiável — força texto preto em fundo branco só dentro do popup. */
+.live-tile-loja-select option,
+.live-tile-dvr-select option,
+.live-tile-channel-select option {
+  color: #000;
+  background-color: #fff;
+}
+
+/* `h-screen` (100vh) não considera a barra de endereço do navegador móvel
+   aparecendo/sumindo (celulares e o coletor Zebra MC2200 rodam Chrome/
+   WebView) — o conteúdo pode ficar cortado embaixo. `100dvh` (viewport
+   dinâmico) resolve isso; navegador sem suporte simplesmente ignora esta
+   regra e mantém o `height:100vh` do Tailwind. Especificidade
+   `body.h-screen` (maior que a classe `.h-screen` sozinha) garante que
+   esta regra vence independente da ordem no CSS gerado. */
+body.h-screen {
+  height: 100dvh;
+}
+
+/* Alvos de toque maiores em telas estreitas (celular e coletor Zebra
+   MC2200, 480x800, uso só por toque) — a maioria dos <select>/<input> do
+   app usa só o padding padrão do navegador (pequeno demais pra dedo/
+   coletor). Não se aplica dentro do mosaico Ao Vivo (.live-tile-*), que é
+   compacto de propósito (overlay pequeno sobre o vídeo da câmera). */
+@media (max-width: 639px) {
+  select:not([class*="live-tile-"]),
+  input[type="text"]:not([class*="live-tile-"]),
+  input[type="password"],
+  input[type="datetime-local"],
+  input[type="number"] {
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* Tabela -> lista de cards abaixo de 640px (aba DVRs, Manutenção,
+   Gravações, Incidentes): mantém o mesmo <table>/<tr>/<td> gerado pelo JS
+   (ver `data-label` em cada <td>, usado aqui pra reconstruir o rótulo da
+   coluna sem <thead>) — nenhuma tabela nova, só reapresentação via CSS. */
+@media (max-width: 639px) {
+  .responsive-table thead {
+    display: none;
+  }
+  .responsive-table,
+  .responsive-table tbody,
+  .responsive-table tr {
+    display: block;
+    width: 100%;
+  }
+  .responsive-table tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid #cfd3d6;
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem;
+  }
+  .responsive-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .responsive-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0 !important;
+    border: none !important;
+    text-align: right;
+  }
+  .responsive-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #5a6168;
+    font-size: 0.8rem;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  /* Célula sem data-label (ex.: "Nenhum DVR cadastrado" com colspan) não
+     ganha um rótulo vazio na frente. */
+  .responsive-table td:not([data-label]) {
+    justify-content: flex-start;
+  }
+  .responsive-table td:not([data-label])::before {
+    content: none;
+  }
+  /* Coluna de Ações vira uma fileira de botões maiores (toque), não um
+     texto pequeno colado — sobrescreve o `text-right`/`space-x-*` do
+     desktop, que não faz sentido empilhado num card. */
+  .responsive-table td[data-label="Ações"] {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .responsive-table td[data-label="Ações"] > * {
+    margin: 0 !important;
+    padding: 0.5rem 0.25rem;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Sala de rack: o mesmo padrão visual do Parque Tecnológico (web/public/assets/
+   css/styles.css). Cor, raio e fonte vêm do tailwind.config.js; aqui ficam as
+   peças do rack. DVRweb tem o cabo amarelo do hub no item ativo do menu.
+   ------------------------------------------------------------------------- */
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-600.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --pt-brand: #1f64c8; --pt-base: #e3e5e7; --pt-surface: #f4f5f6; --pt-line: #cfd3d6; --pt-ink: #1d2023; --pt-mute: #5a6168;
+  --pt-rack: #2a2d30; --pt-rack-2: #34383c; --pt-rack-risco: #1b1d1f; --pt-rack-ink: #eceef0; --pt-rack-mute: #9aa1a8;
+  --pt-led-ok: #3be06a; --pt-led-bad: #ff5a4a; --pt-led-warn: #f5b82e; --pt-led-accent: #4fd1e0;
+  --pt-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --cabo: #e0701f;   /* cabo laranja: a cor do TV'sWEB no hub */
+}
+body { font-size: 15px; -webkit-font-smoothing: antialiased; }
+.bg-white { background-color: var(--pt-surface); }
+.uppercase { text-transform: none; }                 /* o padrão não usa rótulos em caixa alta */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--pt-base); }
+::-webkit-scrollbar-thumb { background: var(--pt-line); border-radius: 4px; }
+
+/* trilho do menu */
+#sidebar { background: var(--pt-rack); box-shadow: inset -1px 0 0 var(--pt-rack-risco); padding: 18px 14px 16px; }
+#sidebar-header { padding: 2px 2px 18px; margin-bottom: 8px; border-bottom: 1px solid var(--pt-rack-risco); }
+#btn-sidebar-toggle { color: var(--pt-rack-mute); }
+.dvr-brand-icon { width: 36px; height: 36px; border-radius: 4px; background: var(--cabo); color: var(--pt-rack-risco); }
+.dvr-brand-icon svg { color: inherit; }
+.dvr-brand-name { font-family: var(--pt-label); font-weight: 600; font-size: 22px; line-height: 1; letter-spacing: -.01em; }
+.dvr-brand-sub { font-size: 13px; line-height: 1.2; color: var(--pt-rack-mute); margin-top: 3px; }
+#sidebar nav { padding: 0; }
+#sidebar .nav-btn, #btn-exit-portal { padding: 8px 11px; border-radius: 3px; font-size: 15px; font-weight: 500; color: var(--pt-rack-mute); }
+#sidebar .nav-btn:hover, #btn-exit-portal:hover { background: rgba(255,255,255,.05); color: var(--pt-rack-ink); }
+#sidebar .nav-btn.text-white { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 3px 0 var(--cabo); }
+#sidebar-foot { padding: 12px 0 0; margin-top: 8px; border-top: 1px solid var(--pt-rack-risco); }
+#sidebar-foot .text-blue-200, #sidebar-foot .text-blue-300\/70 { color: var(--pt-rack-mute); font-size: 12px; }
+#btn-refresh-now { color: var(--pt-rack-mute); }
+#sidebar .nav-btn { position: relative; }
+#sidebar.sm\:w-\[70px\] #nav-incident-badge { position: absolute; top: 2px; right: 2px; margin: 0; }
+
+/* topo e conteúdo */
+#dvr-topbar { padding: 18px 32px 16px; border-bottom: 1px solid var(--pt-line); background: var(--pt-base); }
+#page-title { font-family: var(--pt-label); font-size: 32px; font-weight: 600; line-height: 1; letter-spacing: -.01em; margin: 0 0 4px; color: var(--pt-ink); }
+#page-subtitle { font-size: 14px; color: var(--pt-mute); }
+#dvr-content { padding: 26px 32px 36px; }
+@media (max-width: 639px) {
+  #dvr-topbar { padding: 12px 16px; }
+  #page-title { font-size: 26px; }
+  #dvr-content { padding: 16px; }
+}
+h2, h3 { font-family: var(--pt-label); font-weight: 600; letter-spacing: -.005em; }
+h2.text-sm, h3.text-sm { font-size: 21px; line-height: 1.15; color: var(--pt-ink); }
+h2.text-base, h2.text-lg, h3.text-base, h3.text-lg { font-size: 24px; line-height: 1.1; }
+
+/* frente de rack dos números */
+.pt-kpi-grid { --ear: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); padding: 0 var(--ear); border-radius: 4px;
+  background-color: var(--pt-rack); color: var(--pt-rack-ink);
+  background-image:
+    radial-gradient(circle at calc(var(--ear) / 2) 20px, #141618 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at calc(var(--ear) / 2) calc(100% - 20px), #141618 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - var(--ear) / 2) 20px, #141618 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - var(--ear) / 2) calc(100% - 20px), #141618 0 3.5px, transparent 4.5px),
+    linear-gradient(90deg, var(--pt-rack-2) 0 var(--ear), var(--pt-rack-risco) var(--ear) calc(var(--ear) + 1px), transparent calc(var(--ear) + 1px) calc(100% - var(--ear) - 1px), var(--pt-rack-risco) calc(100% - var(--ear) - 1px) calc(100% - var(--ear)), var(--pt-rack-2) calc(100% - var(--ear)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 30px -16px rgba(0,0,0,.5); }
+.pt-kpi-grid.hidden { display: none; }
+.pt-kpi { position: relative; padding: 18px 18px 16px; box-shadow: inset 1px 0 0 var(--pt-rack-risco), inset 0 -1px 0 var(--pt-rack-risco); }
+.pt-kpi__label { font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--pt-rack-mute); }
+.pt-kpi::after { content: ""; position: absolute; bottom: 24px; right: 16px; width: 8px; height: 8px; border-radius: 50%; background: #565c62; }
+.pt-kpi:has(.pt-kpi__value--ok)::after { background: var(--pt-led-ok); box-shadow: 0 0 8px var(--pt-led-ok); }
+.pt-kpi:has(.pt-kpi__value--bad)::after { background: var(--pt-led-bad); box-shadow: 0 0 8px var(--pt-led-bad); }
+.pt-kpi:has(.pt-kpi__value--warn)::after { background: var(--pt-led-warn); box-shadow: 0 0 8px var(--pt-led-warn); }
+.pt-kpi:has(.pt-kpi__value--accent)::after { background: var(--pt-led-accent); box-shadow: 0 0 8px var(--pt-led-accent); }
+.pt-kpi__value { font-family: var(--pt-label); font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -.01em; margin-top: 10px; font-variant-numeric: tabular-nums; color: #fff; }
+.pt-kpi__value--ok { color: var(--pt-led-ok); } .pt-kpi__value--bad { color: var(--pt-led-bad); }
+.pt-kpi__value--warn { color: var(--pt-led-warn); } .pt-kpi__value--accent { color: var(--pt-led-accent); } .pt-kpi__value--muted { color: var(--pt-rack-mute); }
+@media (max-width: 639px) { .pt-kpi-grid { --ear: 14px; grid-template-columns: repeat(2, 1fr); } .pt-kpi__value { font-size: 34px; } }
+
+/* tabelas e campos como os do Parque (o mosaico Ao Vivo e o player seguem escuros) */
+table thead { background: transparent; }
+table thead th { font-size: 14px; font-weight: 600; color: var(--pt-ink); white-space: nowrap; border-bottom: 2px solid var(--pt-ink); }
+tbody tr:hover { background: color-mix(in srgb, var(--pt-ink) 5%, transparent); }
+select:not([class*="live-tile-"]):not(#player-speed), input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([class*="live-tile-"]), textarea {
+  background-color: var(--pt-base); border: 1px solid var(--pt-line); border-radius: 4px; color: var(--pt-ink); padding: 7px 11px; line-height: 1.4; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pt-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pt-brand) 22%, transparent); }
+.fixed.inset-0.bg-black\/50 { background: rgba(20,22,24,.6); backdrop-filter: blur(2px); }
+
+/* selos de status: etiqueta como .pt-badge, não pílula (pontos, pinos e avatares continuam redondos) */
+span.rounded-full[class*="px-"] { border-radius: 3px; }
+
+/* aba TVs: LED de status (o mesmo da frente de rack dos números), código de pareamento como aparece
+   na TV e o editor de mosaico desenhado como a própria tela 2x2, com moldura e LED de energia */
+.tv-led { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b9bec3; box-shadow: inset 0 1px 1px rgba(0,0,0,.3); }
+.tv-led--on { background: var(--pt-led-ok); box-shadow: 0 0 0 1px #1c7a3d, 0 0 8px var(--pt-led-ok); }
+input.tv-code-input { font-family: var(--pt-label); font-size: 30px; font-weight: 600; letter-spacing: .32em; text-align: center; text-transform: uppercase; padding: 6px 11px 6px calc(11px + .32em); }
+.tv-bezel { position: relative; padding: 12px 12px 24px; border-radius: 6px; background: var(--pt-rack);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 0 0 1px var(--pt-rack-risco), 0 14px 30px -16px rgba(0,0,0,.5); }
+.tv-bezel::after { content: ""; position: absolute; bottom: 9px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: var(--cabo); box-shadow: 0 0 6px var(--cabo); }
+.tv-screen { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: #000; }
+.tv-screen__tile { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--pt-rack-risco); }
+.tv-screen__pos { position: absolute; top: 6px; left: 8px; font-family: var(--pt-label); font-size: 18px; font-weight: 600; line-height: 1; color: var(--pt-rack-mute); }
+@media (max-width: 639px) { .tv-screen { grid-template-columns: 1fr; } .tv-screen__tile { aspect-ratio: auto; padding: 30px 10px 10px; } }
+
+/* TV'sWEB: ações de gestão (parear, editar, revogar, excluir, salvar mosaico) só
+   para Administrador/Diretor. A API também recusa (403); isto só esconde. */
+.sem-gestao .manager-only { display: none !important; }
+
+/* MediaWeb: bolinha de status, área de envio, miniaturas e item sendo arrastado */
+.mw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; background: #9aa1a8; }
+.mw-dot--atualizada { background: var(--pt-led-ok); box-shadow: 0 0 0 1px #1c7a3d, 0 0 8px var(--pt-led-ok); }
+.mw-dot--desatualizada { background: var(--pt-led-warn); box-shadow: 0 0 0 1px #a87409, 0 0 8px var(--pt-led-warn); }
+.mw-dot--offline { background: #9aa1a8; box-shadow: inset 0 1px 1px rgba(0,0,0,.3); }
+.mw-drop { border: 1.5px dashed var(--pt-line); background: var(--pt-base); }
+.mw-drop:hover, .mw-drop.is-over { border-color: var(--pt-brand); background: #dbe6f5; }
+.mw-thumb { position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; background: var(--pt-rack-risco); flex: none; }
+.mw-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mw-thumb__n { position: absolute; left: 4px; top: 3px; font: 600 12px/1 var(--pt-label); color: #fff; text-shadow: 0 1px 2px #000; }
+.mw-thumb__tipo { position: absolute; right: 4px; bottom: 3px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); border-radius: 2px; padding: 0 4px; }
+.mw-thumb.is-tocando { box-shadow: 0 0 0 2px var(--pt-led-ok); }
+.mw-thumb.is-erro { box-shadow: 0 0 0 2px var(--pt-led-bad); }
+.mw-item.is-dragging { opacity: .4; }
+.mw-item.is-over { box-shadow: inset 0 2px 0 var(--pt-brand); }
+.mw-orient { border: 1px solid var(--pt-line); border-radius: 4px; padding: 10px 8px; text-align: center; cursor: pointer; background: var(--pt-surface); }
+.mw-orient:has(input:checked) { border-color: var(--pt-brand); box-shadow: inset 0 0 0 1px var(--pt-brand); background: #dbe6f5; }
+.mw-orient__tela { display: inline-block; background: var(--pt-rack); border-radius: 2px; position: relative; }
+.mw-orient__tela::after { content: ""; position: absolute; left: 50%; top: 22%; width: 0; height: 0; transform: translateX(-50%);
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid var(--cabo); }
+
+/* Quiosques: LED de erro e de "sem carga" (anel aceso, nada atribuído), seletor
+   segmentado (subabas e tipo da aplicação) como chave de painel, selo do tipo e ícone */
+.mw-dot--erro { background: var(--pt-led-bad); box-shadow: 0 0 0 1px #ad2f25, 0 0 8px var(--pt-led-bad); }
+.mw-dot--vazio { background: transparent; box-shadow: inset 0 0 0 2px var(--pt-led-warn), 0 0 6px color-mix(in srgb, var(--pt-led-warn) 60%, transparent); }
+.kq-seg { display: inline-flex; border: 1px solid var(--pt-line); border-radius: 4px; overflow: hidden; background: var(--pt-base); }
+.kq-seg > button, .kq-seg > label > span { display: block; padding: 6px 14px; font: 600 14px/1.3 var(--pt-label); letter-spacing: .04em; text-transform: uppercase; color: var(--pt-mute); cursor: pointer; }
+.kq-seg > * + * { border-left: 1px solid var(--pt-line); }
+.kq-seg > button.is-on, .kq-seg input:checked + span { background: var(--pt-rack); color: #fff; box-shadow: inset 0 -2px 0 var(--cabo); }
+.kq-seg input:focus-visible + span { outline: 2px solid var(--pt-brand); outline-offset: -2px; }
+.kq-tipo { display: inline-block; padding: 1px 7px; border-radius: 3px; font: 600 12px/1.5 var(--pt-label); letter-spacing: .05em; text-transform: uppercase; border: 1px solid; }
+.kq-tipo--web { color: #1f64c8; border-color: #c4d7f0; background: #dbe6f5; }
+.kq-tipo--nativo { color: var(--pt-ink); border-color: var(--pt-line); background: var(--pt-base); }
+.kq-icone { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 15px; line-height: 1; flex: none; object-fit: contain; }

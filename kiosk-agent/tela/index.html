@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Inova Tech OS</title>
+<!-- Tela local do agente do quiosque (pareamento, espera, sem conexão, erro).
+     Servida pelo próprio agente em 127.0.0.1; lê /estado a cada 1,5 s. Sem nada externo. -->
+<style>
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-600.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-700.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-500.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/ibm-plex-mono-500.woff2) format("woff2"); font-weight: 500; }
+:root {
+  --fundo: #141618; --rack: #25282b; --risco: #34383c; --texto: #e3e5e7; --mute: #8b9298;
+  --ok: #3be06a; --warn: #f5b82e; --bad: #ff5a4a; --cabo: #e0701f;
+  --label: "Barlow Condensed", "DejaVu Sans Condensed", "Arial Narrow", sans-serif;
+  --mono: "Plex Mono", "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--fundo); color: var(--texto); font: 500 18px/1.4 "Barlow", "DejaVu Sans", sans-serif; cursor: none; user-select: none; overflow: hidden; }
+body { display: grid; place-items: center; padding: 4vmin;
+  background: repeating-linear-gradient(0deg, transparent 0 43px, rgba(255,255,255,.018) 43px 44px), var(--fundo); }
+
+/* a frente do rack: chapa com parafusos nos cantos e o cabo laranja do TV'sWEB entrando pela esquerda */
+.painel { position: relative; width: min(1100px, 100%); background: var(--rack); border-radius: 6px; padding: 5vmin 6vmin 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 0 1px var(--risco), 0 30px 60px -30px #000; }
+.painel::before, .painel::after { content: ""; position: absolute; top: 18px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #5a6168, #1d2023); }
+.painel::before { left: 18px; } .painel::after { right: 18px; }
+.cabo { position: absolute; left: -4vmin; top: 50%; width: 4vmin; height: 8px; margin-top: -4px; background: var(--cabo); border-radius: 4px 0 0 4px; }
+
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.marca { display: flex; align-items: center; gap: 14px; font: 700 26px/1 var(--label); letter-spacing: .14em; text-transform: uppercase; }
+.marca svg { width: 40px; height: 40px; color: var(--cabo); }
+.marca small { display: block; font-weight: 600; font-size: 15px; letter-spacing: .2em; color: var(--mute); margin-top: 4px; }
+.led { display: inline-flex; align-items: center; gap: 10px; font: 600 17px/1 var(--label); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.led i { width: 14px; height: 14px; border-radius: 50%; background: #5a6168; }
+.led.ok i { background: var(--ok); box-shadow: 0 0 0 2px #1c7a3d, 0 0 14px var(--ok); }
+.led.warn i { background: var(--warn); box-shadow: 0 0 0 2px #a87409, 0 0 14px var(--warn); animation: pisca 1.4s steps(2) infinite; }
+.led.bad i { background: var(--bad); box-shadow: 0 0 0 2px #ad2f25, 0 0 14px var(--bad); animation: pisca .9s steps(2) infinite; }
+@keyframes pisca { 50% { opacity: .35; } }
+
+.miolo { padding: 6vmin 0 5vmin; }
+h1 { font: 700 clamp(30px, 4.4vmin, 52px)/1.1 var(--label); letter-spacing: .02em; }
+.dica { margin-top: 12px; color: var(--mute); font-size: clamp(17px, 2.2vmin, 24px); max-width: 46em; }
+.dica b { color: var(--texto); font-weight: 500; }
+
+.codigo { display: flex; gap: 1.6vmin; margin-top: 5vmin; }
+.codigo span { flex: 1; max-width: 150px; aspect-ratio: 3 / 4; display: grid; place-items: center; border-radius: 6px;
+  font: 700 clamp(56px, 13vmin, 150px)/1 var(--label); color: #fff; background: var(--fundo);
+  box-shadow: inset 0 -6px 0 rgba(0,0,0,.45), inset 0 0 0 1px var(--risco), 0 1px 0 rgba(255,255,255,.05); }
+.validade { margin-top: 3vmin; height: 6px; background: var(--fundo); border-radius: 3px; overflow: hidden; max-width: calc(6 * 150px + 5 * 1.6vmin); }
+.validade i { display: block; height: 100%; background: var(--cabo); transition: width 1.5s linear; }
+
+.nome { font: 700 clamp(48px, 10vmin, 120px)/1 var(--label); margin-top: 3vmin; letter-spacing: .01em; }
+.erro { margin-top: 18px; font: 500 16px/1.4 var(--mono); color: var(--bad); word-break: break-word; }
+
+/* régua técnica: o que o técnico precisa ler de longe para achar este PC no painel */
+.regua { display: grid; grid-template-columns: 1fr 1fr 1fr 2.2fr .8fr; margin: 0 -6vmin; border-top: 1px solid var(--risco); background: rgba(0,0,0,.18); }
+.regua div { padding: 16px 3vmin 18px; border-right: 1px solid var(--risco); min-width: 0; }
+.regua div:last-child { border-right: 0; }
+.regua dt { font: 600 13px/1 var(--label); letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
+.regua dd { margin-top: 8px; font: 500 16px/1.2 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .regua { grid-template-columns: 1fr 1fr; } }
+[hidden] { display: none !important; }
+
+/* trocar o servidor (F2): só sem pareamento */
+.trocar { margin-top: 4vmin; font: 600 16px/1.3 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.trocar kbd { font: 600 15px/1 var(--mono); color: var(--fundo); background: var(--cabo); border-radius: 3px; padding: 3px 7px; letter-spacing: 0; }
+body.editando { cursor: auto; }
+#f-servidor { margin-top: 4vmin; display: flex; gap: 12px; flex-wrap: wrap; }
+#f-servidor input { flex: 1 1 520px; min-width: 0; padding: 14px 16px; border-radius: 6px; border: 0; outline: 0;
+  font: 500 22px/1.2 var(--mono); color: #fff; background: var(--fundo); box-shadow: inset 0 0 0 2px var(--risco); }
+#f-servidor input:focus { box-shadow: inset 0 0 0 2px var(--cabo); }
+#f-servidor button { padding: 0 22px; border: 0; border-radius: 6px; cursor: pointer; font: 700 18px/1 var(--label);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--texto); background: var(--risco); }
+#f-servidor button.primario { color: var(--fundo); background: var(--cabo); }
+#f-servidor button:disabled { opacity: .5; cursor: wait; }
+.exemplo { margin-top: 12px; font: 500 15px/1.4 var(--mono); color: var(--mute); }
+#r-servidor-caixa { cursor: pointer; }
+</style>
+</head>
+<body>
+  <main class="painel">
+    <span class="cabo"></span>
+    <div class="topo">
+      <div class="marca">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="7" width="34" height="9" rx="1.5"/><rect x="3" y="24" width="34" height="9" rx="1.5"/><circle cx="9" cy="11.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="28.5" r="1.6" fill="currentColor" stroke="none"/><path d="M16 11.5h15M16 28.5h15"/></svg>
+        <div>Inova Tech OS<small>Quiosque</small></div>
+      </div>
+      <span id="led" class="led"><i></i><span id="led-txt">Iniciando</span></span>
+    </div>
+
+    <section class="miolo">
+      <div id="v-pareando" hidden>
+        <h1>Parear este quiosque</h1>
+        <p class="dica">No painel <b>TV'sWEB → Quiosques</b>, clique em <b>+ Parear quiosque</b> e digite o código abaixo.</p>
+        <div id="codigo" class="codigo"></div>
+        <div class="validade"><i id="validade"></i></div>
+      </div>
+      <div id="v-espera" hidden>
+        <p class="dica">Pareado e sem aplicação atribuída. Envie uma carga pelo painel <b>TV'sWEB → Quiosques</b>.</p>
+        <p id="nome" class="nome"></p>
+      </div>
+      <div id="v-conectando" hidden>
+        <h1>Sem conexão com o servidor</h1>
+        <p class="dica">Tentando de novo a cada 10 s. Confira o cabo de rede e se o servidor abaixo responde.</p>
+      </div>
+      <div id="v-erro" hidden>
+        <h1>Não foi possível abrir a aplicação</h1>
+        <p class="dica">O painel já mostra este quiosque com erro.</p>
+      </div>
+      <div id="v-servidor" hidden>
+        <h1>Endereço do servidor</h1>
+        <p class="dica">Digite o endereço do <b>TV'sWEB</b> desta rede e tecle <b>Enter</b>. <b>Esc</b> cancela.
+          Campo vazio volta ao padrão da instalação.</p>
+        <form id="f-servidor" autocomplete="off">
+          <input id="i-servidor" type="text" spellcheck="false" maxlength="200" placeholder="http://192.168.10.5/tv" />
+          <button type="submit" id="b-salvar" class="primario">Salvar</button>
+          <button type="button" id="b-forcar" hidden>Salvar mesmo assim</button>
+          <button type="button" id="b-cancelar">Cancelar</button>
+        </form>
+        <p class="exemplo">Ex.: http://192.168.10.5/tv &nbsp;·&nbsp; http://10.0.0.5:8088/tv</p>
+        <p id="erro-servidor" class="erro" hidden></p>
+      </div>
+      <p id="erro" class="erro" hidden></p>
+      <p id="trocar" class="trocar" hidden>Servidor errado? Tecle <kbd>F2</kbd> para digitar outro endereço</p>
+    </section>
+
+    <dl class="regua">
+      <div><dt>Hostname</dt><dd id="r-hostname">—</dd></div>
+      <div><dt>IP</dt><dd id="r-ip">—</dd></div>
+      <div><dt>Código do PC</dt><dd id="r-dispositivo">—</dd></div>
+      <div id="r-servidor-caixa"><dt>Servidor</dt><dd id="r-servidor">—</dd></div>
+      <div><dt>Agente</dt><dd id="r-versao">—</dd></div>
+    </dl>
+  </main>
+
+<script>
+const LED = { pareando: ["warn", "Aguardando pareamento"], espera: ["warn", "Sem carga"], conectando: ["bad", "Sem conexão"],
+              erro: ["bad", "Erro"], app: ["ok", "Abrindo aplicação"], iniciando: ["", "Iniciando"] };
+const $ = (id) => document.getElementById(id);
+let ultimoCodigo = "";
+let editando = false;
+let ultimo = {};
+
+function mostrar(e) {
+  ultimo = e;
+  if (editando && !e.pode_trocar_servidor) fecharServidor();   // pareou enquanto digitava
+  for (const v of ["pareando", "espera", "conectando", "erro"]) $(`v-${v}`).hidden = editando || e.modo !== v;
+  $("v-servidor").hidden = !editando;
+  $("trocar").hidden = editando || !e.pode_trocar_servidor;
+  const [cls, txt] = LED[e.modo] || LED.iniciando;
+  $("led").className = `led ${cls}`;
+  $("led-txt").textContent = txt;
+  if (e.modo === "pareando" && e.codigo !== ultimoCodigo) {
+    ultimoCodigo = e.codigo || "";
+    $("codigo").replaceChildren(...[...ultimoCodigo].map((c) => Object.assign(document.createElement("span"), { textContent: c })));
+  }
+  if (e.modo === "pareando") $("validade").style.width = `${Math.min(100, (e.expira_s || 0) / 6)}%`;
+  $("nome").textContent = e.nome || "";
+  const erro = e.mensagem || e.erro_rede || "";
+  $("erro").textContent = erro;
+  $("erro").hidden = !erro || editando;
+  for (const k of ["hostname", "ip", "dispositivo", "servidor", "versao"]) $(`r-${k}`).textContent = e[k] || "—";
+}
+
+function abrirServidor() {
+  if (editando || !ultimo.pode_trocar_servidor) return;
+  editando = true;
+  document.body.classList.add("editando");
+  $("i-servidor").value = ultimo.servidor || "";
+  $("erro-servidor").hidden = true;
+  $("b-forcar").hidden = true;
+  mostrar(ultimo);
+  $("i-servidor").focus();
+  $("i-servidor").select();
+}
+
+function fecharServidor() {
+  editando = false;
+  document.body.classList.remove("editando");
+  $("i-servidor").blur();
+  mostrar(ultimo);
+}
+
+async function salvarServidor(forcar) {
+  for (const b of ["b-salvar", "b-forcar"]) $(b).disabled = true;
+  $("erro-servidor").hidden = false;
+  $("erro-servidor").style.color = "var(--mute)";
+  $("erro-servidor").textContent = forcar ? "Salvando…" : "Testando o servidor…";
+  try {
+    const r = await fetch("servidor", { method: "POST", cache: "no-store",
+      headers: { "Content-Type": "application/json", "X-Inovatech-Tela": "1" },
+      body: JSON.stringify({ servidor: $("i-servidor").value, forcar: !!forcar }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      ultimo.servidor = d.servidor;
+      ultimoCodigo = "";
+      $("codigo").replaceChildren();
+      fecharServidor();
+      return;
+    }
+    $("erro-servidor").style.color = "";
+    $("erro-servidor").textContent = d.erro || `erro ${r.status}`;
+    $("b-forcar").hidden = !d.pode_forcar;
+  } catch (_) {
+    $("erro-servidor").style.color = "";
+    $("erro-servidor").textContent = "o agente não respondeu; tente de novo";
+  } finally {
+    for (const b of ["b-salvar", "b-forcar"]) $(b).disabled = false;
+  }
+}
+
+$("f-servidor").addEventListener("submit", (ev) => { ev.preventDefault(); salvarServidor(false); });
+$("b-forcar").addEventListener("click", () => salvarServidor(true));
+$("b-cancelar").addEventListener("click", fecharServidor);
+$("r-servidor-caixa").addEventListener("click", abrirServidor);
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "F2") { ev.preventDefault(); abrirServidor(); }
+  else if (ev.key === "Escape" && editando) { ev.preventDefault(); fecharServidor(); }
+});
+
+async function atualizar() {
+  try {
+    mostrar(await (await fetch("estado", { cache: "no-store" })).json());
+  } catch (_) { /* agente reiniciando: mantém a última tela */ }
+  setTimeout(atualizar, 1500);
+}
+atualizar();
+</script>
+</body>
+</html>

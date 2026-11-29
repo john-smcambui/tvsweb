@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TV'sWEB | Exemplo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%232a2d30'/%3E%3Crect x='4' y='6' width='16' height='10' rx='1' fill='none' stroke='%23e0701f' stroke-width='2'/%3E%3Crect x='9' y='18' width='6' height='2' fill='%23e0701f'/%3E%3C/svg%3E" />
+<!-- CSS estático do Tailwind v3 (o mesmo processo do DVRweb). Depois de usar
+     classes novas: npx tailwindcss@3 -i input.css -o styles.css --minify -->
+<link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen overflow-hidden">
+  <div class="flex h-full">
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/50 z-30"></div>
+
+    <aside id="sidebar" class="w-[260px] shrink-0 text-white flex flex-col transition-all duration-300 overflow-hidden fixed inset-y-0 left-0 z-40 -translate-x-full sm:static sm:translate-x-0">
+      <div id="sidebar-header" class="flex items-center gap-2">
+        <button id="btn-sidebar-toggle" title="Minimizar menu" class="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg hover:bg-white/10 text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div id="sidebar-brand" class="nav-label flex items-center gap-2 overflow-hidden whitespace-nowrap">
+          <div class="dvr-brand-icon flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8"/><path d="M12 17v3.5"/><path d="M10 8.5l4.5 2.5-4.5 2.5Z"/></svg>
+          </div>
+          <div class="leading-tight">
+            <p class="dvr-brand-name">TV'sWEB</p>
+            <p class="dvr-brand-sub">TVs das lojas</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1">
+        <button data-tab="tvs" title="TVs" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-white/15 text-white whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8"/><path d="M12 17v3.5"/></svg>
+          <span class="nav-label">TVs</span>
+        </button>
+        <button data-tab="streams" title="Transmissões" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="1.5"/><path d="M16 10.2l4.2-2.7a.8.8 0 0 1 1.3.7v7.6a.8.8 0 0 1-1.3.7L16 13.8"/></svg>
+          <span class="nav-label">Transmissões</span>
+        </button>
+        <button data-tab="mediaweb" title="MediaWeb" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5L5 18"/></svg>
+          <span class="nav-label">MediaWeb</span>
+        </button>
+        <button data-tab="quiosques" title="Quiosques" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="11" rx="1.2"/><path d="M12 13.5V19"/><path d="M8 21.5h8"/><path d="M9 17h6"/></svg>
+          <span class="nav-label">Quiosques</span>
+        </button>
+        <button data-tab="config" title="Configurações" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          <span class="nav-label">Configurações</span>
+        </button>
+      </nav>
+
+      <div id="sidebar-foot" class="px-3 py-4 space-y-2">
+        <a id="btn-exit-portal" href="/" title="Sair (voltar para as aplicações)" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span class="nav-label">Sair</span>
+        </a>
+        <p class="nav-label text-[11px] text-blue-200 text-center whitespace-nowrap" id="last-updated">Atualizando...</p>
+        <p class="nav-label text-[10px] text-blue-300/70 text-center whitespace-nowrap">Criado por: John Lucky | © 2026 | v<span id="app-version">1.0.0</span></p>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <header id="dvr-topbar" class="flex items-center gap-3">
+        <button id="btn-mobile-menu" title="Menu" class="sm:hidden h-10 w-10 shrink-0 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <h1 id="page-title" class="truncate">TVs</h1>
+          <p id="page-subtitle" class="truncate">TVs Roku das lojas: pareamento, modo e mosaico de câmeras</p>
+        </div>
+      </header>
+
+      <main id="dvr-content" class="flex-1 overflow-y-auto space-y-4 sm:space-y-6">
+        <!-- TVs: tabela, parear, editar, mosaico -->
+        <section id="tab-tvs" class="tab-panel space-y-4">
+          <div class="bg-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label for="tvs-filter-loja" class="text-xs font-medium text-slate-500">Loja</label>
+              <select id="tvs-filter-loja" class="loja-filter-select rounded-lg border-slate-300 text-sm"></select>
+            </div>
+            <button id="btn-open-pair-tv" class="manager-only whitespace-nowrap bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium px-4 py-2 rounded-lg">+ Parear TV</button>
+          </div>
+          <div class="bg-white rounded-xl shadow overflow-x-auto">
+            <table class="min-w-full text-sm pt-table">
+              <thead class="text-left text-xs font-semibold text-slate-500 uppercase">
+                <tr>
+                  <th class="px-4 py-3">Nome</th><th class="px-4 py-3">Loja</th><th class="px-4 py-3">Modo</th><th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Último contato</th><th class="px-4 py-3">IP</th><th class="px-4 py-3">Versão do app</th><th class="px-4 py-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tvs-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Transmissões: mosaicos no ar no tvsweb-streamer -->
+        <section id="tab-streams" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-xl shadow p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-sm font-semibold text-slate-700">Transmissões ao vivo</h2>
+              <p id="tvs-streams-summary" class="text-xs text-slate-500"></p>
+            </div>
+            <div id="tvs-streams-list" class="mt-2 divide-y divide-slate-100 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- MediaWeb: uma linha por TV (status, ferramentas e miniaturas na ordem de reprodução) -->
+        <section id="tab-mediaweb" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--atualizada"></span>Atualizada</span>
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--desatualizada"></span>Desatualizada (a TV ainda não pegou a última versão)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--offline"></span>Offline (sem contato há mais de 2 min)</span>
+            </div>
+            <p id="mw-disco" class="text-xs text-slate-500"></p>
+          </div>
+          <div id="mw-disco-alerta" class="hidden bg-amber-100 text-amber-700 text-sm font-medium rounded-xl px-4 py-2.5"></div>
+          <div id="mw-lista" class="space-y-3"></div>
+        </section>
+
+        <!-- Quiosques: PCs em modo quiosque (lista + subaba do catálogo de Aplicações) -->
+        <section id="tab-quiosques" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="kq-seg" role="tablist">
+                <button type="button" data-kq-sub="lista" class="is-on">Quiosques</button>
+                <button type="button" data-kq-sub="apps">Aplicações</button>
+              </div>
+              <div id="kq-filtro-wrap" class="flex items-center gap-2">
+                <label for="kq-filter-loja" class="text-xs font-medium text-slate-500">Loja</label>
+                <select id="kq-filter-loja" class="loja-filter-select rounded-lg border-slate-300 text-sm"></select>
+              </div>
+            </div>
+            <div id="kq-acoes-lista" class="flex flex-wrap items-center gap-2">
+              <button id="btn-kq-carga-lote" disabled class="manager-only whitespace-nowrap px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">Enviar carga aos selecionados</button>
+              <button id="btn-open-pair-kq" class="manager-only whitespace-nowrap bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium px-4 py-2 rounded-lg">+ Parear quiosque</button>
+            </div>
+            <button id="btn-new-app" class="manager-only hidden whitespace-nowrap bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium px-4 py-2 rounded-lg">+ Nova aplicação</button>
+          </div>
+
+          <div id="kq-lista" class="space-y-3">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 px-1 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--atualizada"></span>Rodando</span>
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--vazio"></span>Sem carga (online, nada atribuído)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--erro"></span>Erro (o agente avisou)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="mw-dot mw-dot--offline"></span>Offline (sem contato há mais de 2 min)</span>
+            </div>
+            <div class="bg-white rounded-xl shadow overflow-x-auto">
+              <table class="min-w-full text-sm pt-table">
+                <thead class="text-left text-xs font-semibold text-slate-500 uppercase">
+                  <tr>
+                    <th class="manager-only px-4 py-3 w-8"><input id="kq-sel-todos" type="checkbox" title="Selecionar todos os visíveis" class="rounded border-slate-300" /></th>
+                    <th class="px-4 py-3">Nome</th><th class="px-4 py-3">Loja</th><th class="px-4 py-3">App atual</th><th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Último contato</th><th class="px-4 py-3" title="IP, hostname e versão do agente">PC</th><th class="px-4 py-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="kq-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="kq-apps" class="hidden bg-white rounded-xl shadow overflow-x-auto">
+            <table class="min-w-full text-sm pt-table">
+              <thead class="text-left text-xs font-semibold text-slate-500 uppercase">
+                <tr>
+                  <th class="px-4 py-3">Aplicação</th><th class="px-4 py-3">Tipo</th><th class="px-4 py-3">Alvo</th><th class="px-4 py-3">Opções</th>
+                  <th class="px-4 py-3">Em uso</th><th class="px-4 py-3">Situação</th><th class="px-4 py-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="kq-apps-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Configurações: só leitura nesta versão -->
+        <section id="tab-config" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-xl shadow p-4 space-y-3">
+            <h2 class="text-sm font-semibold text-slate-700">Situação</h2>
+            <dl id="config-status" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm"></dl>
+            <p class="text-[11px] text-slate-400">Senhas, chaves e limites do mosaico ficam no arquivo .env do servidor (ver docs/OPERACAO.md). Nada disso aparece no painel.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Parear TV / Parear novamente -->
+  <div id="pair-tv-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <form id="pair-tv-form" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div>
+        <h3 id="pair-tv-title" class="text-sm font-semibold text-slate-800">Parear TV</h3>
+        <p id="pair-tv-hint" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div>
+        <label for="pair-tv-codigo" class="block text-xs font-medium text-slate-600 mb-1">Código da TV</label>
+        <input id="pair-tv-codigo" name="codigo" required minlength="6" autocomplete="off" spellcheck="false" placeholder="A7K2QX" class="tv-code-input w-full" />
+      </div>
+      <div id="pair-tv-new-fields" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nome da TV</label>
+          <input name="nome" maxlength="120" placeholder="Ex.: TV do caixa" class="w-full rounded-lg border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Loja</label>
+          <select name="loja" class="w-full rounded-lg border-slate-300 text-sm loja-select"></select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-pair-tv" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Parear</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Editar TV -->
+  <div id="edit-tv-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <form id="edit-tv-form" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <input name="id" type="hidden" />
+      <h3 class="text-sm font-semibold text-slate-800">Editar TV</h3>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Nome</label>
+        <input name="nome" required maxlength="120" class="w-full rounded-lg border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Loja</label>
+        <select name="loja" required class="w-full rounded-lg border-slate-300 text-sm loja-select"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Modo</label>
+          <select name="modo" class="w-full rounded-lg border-slate-300 text-sm">
+            <option value="mosaico">Mosaico</option>
+            <option value="mediaweb">MediaWeb</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Stream das câmeras</label>
+          <select name="qualidade_mosaico" class="w-full rounded-lg border-slate-300 text-sm">
+            <option value="sub">Sub (leve)</option>
+            <option value="main">Main (nítido)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Latência do vídeo</label>
+        <select name="perfil_latencia" class="w-full rounded-lg border-slate-300 text-sm">
+          <option value="baixa">Baixa (segmentos de 0,5 s)</option>
+          <option value="normal">Normal (segmentos de 1 s, mais folga)</option>
+        </select>
+      </div>
+      <p class="text-[11px] text-slate-400">Main-stream deixa a imagem mais nítida, mas pesa no servidor: com 4 câmeras o vídeo pode atrasar aos poucos. A TV troca sozinha em até 1 minuto.</p>
+      <p class="text-[11px] text-slate-400">Na latência Baixa a imagem fica cerca de 1 s mais perto do ao vivo. Se a rede da loja não aguentar (mais de 3 travadas em 2 minutos), a TV volta sozinha para a Normal e a lista mostra um aviso até a próxima alteração.</p>
+      <div class="flex items-center gap-2">
+        <input id="edit-tv-ativo" name="ativo" type="checkbox" class="rounded border-slate-300" />
+        <label for="edit-tv-ativo" class="text-sm">Ativa</label>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-edit-tv" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mosaico de uma TV (2x2: 1 2 / 3 4, como a TV desenha) ou de um quiosque (1x1, 2x2, 3x3) -->
+  <div id="tv-mosaico-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl p-5 space-y-4 max-h-full overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-800">Mosaico — <span id="tv-mosaico-tv-name"></span></h3>
+          <p class="text-xs text-slate-500 mt-1">Escolha loja, DVR e canal de cada posição. Os DVRs vêm do DVRweb.</p>
+        </div>
+        <label id="tv-mosaico-import-label" class="manager-only shrink-0 cursor-pointer px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          Importar plano (.json)
+          <input id="tv-mosaico-import-input" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+      <!-- só no quiosque (visualizador nativo): grade e stream das câmeras -->
+      <div id="tv-mosaico-kq-opcoes" class="flex flex-wrap items-end gap-3" style="display:none">
+        <label class="text-xs text-slate-600">Mosaico do DVRweb v2
+          <select id="tv-mosaico-kq-v2" class="block mt-1 text-xs">
+            <option value="">— não usar (grade abaixo) —</option>
+          </select>
+        </label>
+        <label class="text-xs text-slate-600">Grade
+          <select id="tv-mosaico-kq-layout" class="block mt-1 text-xs">
+            <option value="1x1">1x1 (1 câmera)</option>
+            <option value="2x2">2x2 (4 câmeras)</option>
+            <option value="3x3">3x3 (9 câmeras)</option>
+          </select>
+        </label>
+        <label class="text-xs text-slate-600">Qualidade
+          <select id="tv-mosaico-kq-qualidade" class="block mt-1 text-xs">
+            <option value="sub">Sub (leve, recomendado)</option>
+            <option value="main">Main (alta, pesa no PC)</option>
+          </select>
+        </label>
+        <p id="tv-mosaico-kq-aviso" class="text-xs text-slate-500"></p>
+      </div>
+      <div id="tv-mosaico-grid" class="tv-screen"></div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-tv-mosaico" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="button" id="btn-save-tv-mosaico" class="manager-only px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Salvar mosaico</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Editar MediaWeb de uma TV (mesmo estilo dos popups de TV/mosaico) -->
+  <div id="mw-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl p-5 space-y-5 max-h-full overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-800">MediaWeb — <span id="mw-modal-tv"></span></h3>
+          <p class="text-xs text-slate-500 mt-1">A conversão para a tela desta TV acontece uma vez, ao salvar. A TV só troca quando os arquivos estiverem prontos.</p>
+        </div>
+        <span id="mw-modal-res" class="shrink-0 text-[11px] font-mono text-slate-500"></span>
+      </div>
+
+      <div>
+        <p class="block text-xs font-semibold text-slate-600 mb-2">Orientação da TV</p>
+        <div id="mw-orientacao" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+          <p class="text-xs font-semibold text-slate-600">Arquivos, na ordem em que passam</p>
+          <p class="text-[11px] text-slate-400">Arraste para reordenar. Imagens: tempo na tela. Vídeos: tocam até o fim.</p>
+        </div>
+        <label id="mw-drop" class="mw-drop flex flex-col items-center justify-center gap-1 rounded-lg px-4 py-5 text-center cursor-pointer">
+          <span class="text-sm font-medium text-slate-700">Importar arquivos</span>
+          <span class="text-xs text-slate-500">Clique ou solte aqui: imagens jpg, png, webp e vídeos mp4, mov</span>
+          <input id="mw-arquivos" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,image/jpeg,image/png,image/webp,video/mp4,video/quicktime" class="hidden" />
+        </label>
+        <div id="mw-envios" class="mt-2 space-y-1"></div>
+        <ul id="mw-itens" class="mt-3 divide-y divide-slate-100 border border-slate-200 rounded-lg"></ul>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Formato padrão desta TV</label>
+          <select id="mw-formato-padrao" class="w-full rounded-lg border-slate-300 text-sm">
+            <option value="ajustar">Ajustar (mostra inteiro, sobra com fundo desfocado)</option>
+            <option value="preencher">Preencher (ocupa a tela, corta as bordas)</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1">Cada arquivo pode usar outro formato na lista acima.</p>
+        </div>
+        <div id="mw-ativar-wrap" class="hidden">
+          <p class="block text-xs font-semibold text-slate-600 mb-1">Modo da TV</p>
+          <label class="flex items-start gap-2 text-sm">
+            <input id="mw-ativar" type="checkbox" class="mt-0.5 rounded border-slate-300" />
+            <span>Exibir a MediaWeb nesta TV <span class="block text-[11px] text-slate-400">Hoje ela está no mosaico de câmeras. Marcado, a TV troca para a MediaWeb ao salvar.</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" id="mw-cancelar" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="button" id="mw-salvar" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parear quiosque / Parear novamente (mesmo molde do "Parear TV") -->
+  <div id="pair-kq-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <form id="pair-kq-form" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div>
+        <h3 id="pair-kq-title" class="text-sm font-semibold text-slate-800">Parear quiosque</h3>
+        <p id="pair-kq-hint" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div>
+        <label for="pair-kq-codigo" class="block text-xs font-medium text-slate-600 mb-1">Código do quiosque</label>
+        <input id="pair-kq-codigo" name="codigo" required minlength="6" autocomplete="off" spellcheck="false" placeholder="A7K2QX" class="tv-code-input w-full" />
+      </div>
+      <div id="pair-kq-new-fields" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nome do quiosque</label>
+          <input name="nome" maxlength="120" placeholder="Ex.: Consulta de preços, corredor 3" class="w-full rounded-lg border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Loja / setor</label>
+          <select name="loja" class="w-full rounded-lg border-slate-300 text-sm loja-select"></select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-pair-kq" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Parear</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Editar quiosque (mesmo estilo do "Editar TV") -->
+  <div id="edit-kq-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <form id="edit-kq-form" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <input name="id" type="hidden" />
+      <h3 class="text-sm font-semibold text-slate-800">Editar quiosque</h3>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Nome</label>
+        <input name="nome" required maxlength="120" class="w-full rounded-lg border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Loja / setor</label>
+        <select name="loja" required class="w-full rounded-lg border-slate-300 text-sm loja-select"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">App atribuído</label>
+        <select name="aplicacao_id" class="kq-app-select w-full rounded-lg border-slate-300 text-sm"></select>
+      </div>
+      <dl id="edit-kq-pc" class="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-xs"></dl>
+      <div class="flex items-center gap-2">
+        <input id="edit-kq-ativo" name="ativo" type="checkbox" class="rounded border-slate-300" />
+        <label for="edit-kq-ativo" class="text-sm">Ativo</label>
+      </div>
+      <p class="text-[11px] text-slate-400">Desativado, o agente perde o acesso até ser reativado (o token continua o mesmo).</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-edit-kq" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Enviar carga (um quiosque ou os selecionados) -->
+  <div id="carga-kq-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <form id="carga-kq-form" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div>
+        <h3 class="text-sm font-semibold text-slate-800">Enviar carga</h3>
+        <p id="carga-kq-alvo" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Aplicação</label>
+        <select name="aplicacao_id" class="kq-app-select w-full rounded-lg border-slate-300 text-sm"></select>
+      </div>
+      <p class="text-[11px] text-slate-400">O agente troca no próximo contato. Enviar a mesma aplicação de novo faz o quiosque reabri-la.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-carga-kq" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Enviar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Aplicação do catálogo (nova / editar) -->
+  <div id="app-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <form id="app-form" class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-4 max-h-full overflow-y-auto">
+      <input name="id" type="hidden" />
+      <h3 id="app-modal-title" class="text-sm font-semibold text-slate-800">Nova aplicação</h3>
+      <div class="grid grid-cols-[1fr,auto] gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nome</label>
+          <input name="nome" required maxlength="120" placeholder="Ex.: Consulta de preços" class="w-full rounded-lg border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Ícone</label>
+          <input name="icone" maxlength="500" placeholder="🛒" class="w-24 rounded-lg border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div>
+        <p class="block text-xs font-medium text-slate-600 mb-1">Tipo</p>
+        <div class="kq-seg">
+          <label><input type="radio" name="tipo" value="web" checked class="sr-only" /><span>Web (navegador)</span></label>
+          <label><input type="radio" name="tipo" value="nativo" class="sr-only" /><span>Nativo (programa)</span></label>
+        </div>
+      </div>
+      <div>
+        <label id="app-alvo-label" class="block text-xs font-medium text-slate-600 mb-1">URL</label>
+        <input name="alvo" required maxlength="1000" class="w-full rounded-lg border-slate-300 text-sm font-mono" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Opções (JSON)</label>
+        <textarea name="opcoes" rows="4" spellcheck="false" class="w-full rounded-lg border-slate-300 text-xs font-mono"></textarea>
+        <p id="app-opcoes-hint" class="text-[11px] text-slate-400 mt-1"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="app-ativo" name="ativo" type="checkbox" class="rounded border-slate-300" />
+        <label for="app-ativo" class="text-sm">Ativa</label>
+      </div>
+      <p class="text-[11px] text-slate-400">Salvar uma aplicação em uso faz os quiosques que estão com ela recarregarem. Desativada, ela some da tela deles.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-app" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1f64c8] hover:bg-[#1a54a8] text-white text-sm font-medium">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+  <script src="app.js?v=3"></script>
+</body>
+</html>

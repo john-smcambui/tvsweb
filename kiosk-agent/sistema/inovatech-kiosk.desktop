@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Inova Tech OS (quiosque)
+Comment=Sessão mínima do quiosque: Openbox + agente, sem área de trabalho nem menus
+Exec=/usr/lib/inovatech/kiosk-session
+Type=Application
+DesktopNames=InovaTechKiosk

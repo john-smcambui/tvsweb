@@ -1,0 +1,67 @@
+# TV'sWEB: painel das TVs Roku + mosaico ao vivo (tvsweb-streamer).
+# Tudo que muda por ambiente (portas, nomes, senhas, chaves) vem do .env ao lado
+# (modelo em .env.example). Nada de segredo neste arquivo: sem o .env, o compose
+# para com a mensagem de qual variável falta.
+#
+# Banco: o banco "tvsweb" (usuário próprio) mora no Postgres do DVRweb do mesmo
+# ambiente, para não subir outro Postgres neste servidor (pouca RAM). Por isso os
+# dois serviços entram também na rede Docker do DVRweb (DVRWEB_DOCKER_NETWORK),
+# por onde falam com o banco e com a API interna do DVRweb.
+name: ${COMPOSE_PROJECT_NAME:?defina COMPOSE_PROJECT_NAME no .env}
+
+x-tvsweb: &tvsweb
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      TVSWEB_TEMA: ${TVSWEB_TEMA:-rack}   # visual do painel: rack (staging) ou producao
+  image: ${TVSWEB_IMAGE:?defina TVSWEB_IMAGE no .env}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    TV_STREAMER_URL: http://tvsweb-streamer:8001
+  networks: [default, dvrweb]
+
+services:
+  tvsweb-api:
+    <<: *tvsweb
+    container_name: ${TVSWEB_CONTAINER_PREFIX:?defina TVSWEB_CONTAINER_PREFIX no .env}-api
+    # a fila da MediaWeb converte imagens/vídeos aqui (ffmpeg com nice, um por vez):
+    # GPU para o encode dos vídeos, memória para o ffmpeg e no máximo 1 núcleo
+    devices:
+      - /dev/dri:/dev/dri
+    mem_limit: 768m
+    cpus: ${TVSWEB_API_CPUS:-1.0}
+    volumes:
+      - midia:/data/tvsweb/midia
+    ports:
+      - "127.0.0.1:${TVSWEB_API_PORT:?defina TVSWEB_API_PORT no .env}:8000"   # só local: o acesso é pelo gateway (/tv/)
+
+  # Mosaico ao vivo: ffmpeg por sessão + HLS. Separado da API para a carga de vídeo
+  # não derrubar o painel; limitado em CPU/RAM (servidor compartilhado). Segmentos
+  # em tmpfs (RAM, nada em disco).
+  tvsweb-streamer:
+    <<: *tvsweb
+    build: !reset null            # mesma imagem do tvsweb-api (só ele constrói)
+    pull_policy: never
+    depends_on: [tvsweb-api]
+    container_name: ${TVSWEB_CONTAINER_PREFIX}-streamer
+    command: ["uvicorn", "streamer.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]
+    devices:
+      - /dev/dri:/dev/dri          # VAAPI (GPU Intel); sem a GPU, TV_STREAM_HWACCEL=none
+    tmpfs:
+      - /hls:size=128m
+    cpus: ${TV_STREAMER_CPUS:-1.5}
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:${TVSWEB_STREAMER_PORT:?defina TVSWEB_STREAMER_PORT no .env}:8001"   # só local: o HLS sai pelo gateway
+
+networks:
+  dvrweb:
+    external: true
+    name: ${DVRWEB_DOCKER_NETWORK:?defina DVRWEB_DOCKER_NETWORK no .env}
+
+volumes:
+  # arquivos da MediaWeb (originais, miniaturas e versões finais), no disco grande (/var)
+  midia:
+    name: ${COMPOSE_PROJECT_NAME}_midia

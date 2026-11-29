@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Openbox do quiosque: sem menu, sem área de trabalho, sem atalhos, toda janela em
+     tela cheia sem borda. Única tecla: Ctrl+Alt+Shift+T abre um terminal (técnico). -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <resistance><strength>0</strength><screen_edge_strength>0</screen_edge_strength></resistance>
+  <focus><focusNew>yes</focusNew><followMouse>no</followMouse></focus>
+  <placement><policy>Smart</policy></placement>
+  <theme><name>Clearlooks</name><titleLayout>NLIMC</titleLayout><keepBorder>no</keepBorder></theme>   <!-- sem borda de 1 px nas janelas sem decoração (grade do mosaico encosta certinho) -->
+  <desktops><number>1</number><popupTime>0</popupTime></desktops>
+  <margins><top>0</top><bottom>0</bottom><left>0</left><right>0</right></margins>
+  <keyboard>
+    <keybind key="C-A-S-t">
+      <action name="Execute"><command>sh -c 'qterminal || lxterminal || xterm'</command></action>
+    </keybind>
+  </keyboard>
+  <mouse>
+    <dragThreshold>8</dragThreshold>
+    <doubleClickTime>500</doubleClickTime>
+    <context name="Client">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+    </context>
+    <context name="Frame">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+    </context>
+    <!-- sem contexto "Root": clicar no fundo não abre menu nenhum -->
+  </mouse>
+  <applications>
+    <application class="*"><decor>no</decor><fullscreen>yes</fullscreen><focus>yes</focus></application>
+    <!-- mosaico de câmeras (kiosk-mosaic): cada câmera é uma janela do mpv sem borda, no lugar e
+         no tamanho que o visualizador pede (grade), nunca em tela cheia nem com o foco. Casa pela
+         classe: o mpv 0.37 ignora a opção x11-name e só põe o título depois de mapear a janela -->
+    <application class="mpv"><decor>no</decor><fullscreen>no</fullscreen><maximized>no</maximized><focus>no</focus><skip_taskbar>yes</skip_taskbar></application>
+    <!-- o terminal do técnico fica numa janela normal, por cima -->
+    <application class="qterminal"><decor>yes</decor><fullscreen>no</fullscreen><maximized>yes</maximized><layer>above</layer></application>
+    <application class="QTerminal"><decor>yes</decor><fullscreen>no</fullscreen><maximized>yes</maximized><layer>above</layer></application>
+    <application class="Lxterminal"><decor>yes</decor><fullscreen>no</fullscreen><maximized>yes</maximized><layer>above</layer></application>
+    <application class="XTerm"><decor>yes</decor><fullscreen>no</fullscreen><maximized>yes</maximized><layer>above</layer></application>
+  </applications>
+</openbox_config>

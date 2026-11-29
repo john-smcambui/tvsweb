@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uma requisição HTTP por task, fora da render thread (regra da Roku:
+     roUrlTransfer nunca na thread da tela). Entrada em "request", resultado
+     em "response": { tag, gen, code, body, error }. code < 0 = sem conexão. -->
+<component name="ApiTask" extends="Task">
+  <interface>
+    <field id="request" type="assocarray" />
+    <field id="response" type="assocarray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/config.brs" />
+  <script type="text/brightscript" uri="pkg:/components/ApiTask.brs" />
+</component>

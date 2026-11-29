@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baixa as imagens da playlist da MediaWeb para o cache da TV (cachefs:) antes de
+     exibir. Os vídeos não são baixados: tocam por HTTP direto do servidor (Range). -->
+<component name="DownloadTask" extends="Task">
+  <script type="text/brightscript" uri="pkg:/source/config.brs" />
+  <script type="text/brightscript" uri="pkg:/components/DownloadTask.brs" />
+  <interface>
+    <!-- request: { gen, itens: [{ id, tipo, url (absoluta), sha256, ext }] } -->
+    <field id="request" type="assocarray" />
+    <!-- response: { gen, locais: { sha256: "cachefs:/..." }, falhas: [ids] } -->
+    <field id="response" type="assocarray" />
+  </interface>
+</component>

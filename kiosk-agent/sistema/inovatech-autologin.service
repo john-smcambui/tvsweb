@@ -1,0 +1,11 @@
+[Unit]
+Description=Inova Tech OS: autologin do usuário quiosque
+Before=display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/inovatech/autologin
+
+[Install]
+WantedBy=graphical.target

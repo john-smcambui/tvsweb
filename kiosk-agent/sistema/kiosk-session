@@ -1,0 +1,4 @@
+#!/bin/sh
+# Sessão do quiosque (SDDM -> autologin do usuário quiosque). Só o Openbox, com a
+# configuração travada do Inova Tech OS; o resto sobe pelo kiosk-startup.
+exec openbox --config-file /etc/inovatech/openbox-rc.xml --startup /usr/lib/inovatech/kiosk-startup

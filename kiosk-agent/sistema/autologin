@@ -1,0 +1,24 @@
+#!/bin/sh
+# Antes do SDDM, a cada boot: entra direto no usuário quiosque, na sessão do quiosque.
+# Roda sempre porque o instalador (Calamares) e o live (casper) escrevem o próprio
+# autologin em /etc/sddm.conf. No live, só vale com "inovatech.kiosk=1" na linha do
+# kernel (entrada "Testar quiosque" do GRUB); sem isso fica a sessão normal, com o instalador.
+# Live = existe /rofs (o mesmo teste do apparmor.service da Ubuntu; a 24.04 não passa boot=casper).
+if [ -d /rofs/etc ]; then
+    grep -qw 'inovatech.kiosk=1' /proc/cmdline || exit 0
+    # no live a Ubuntu não roda o apparmor.service: sem o perfil "chrome" carregado, o
+    # sandbox do Chrome é barrado (userns restrito) e ele fecha ao abrir. Instalado, o serviço carrega.
+    [ ! -f /etc/apparmor.d/chrome ] || apparmor_parser -r /etc/apparmor.d/chrome || true
+fi
+/usr/lib/inovatech/criar-usuario     # a imagem não traz o usuário (ver criar-usuario)
+exec python3 - <<'PY'
+import configparser
+c = configparser.ConfigParser(interpolation=None, strict=False)
+c.optionxform = str
+c.read("/etc/sddm.conf")
+if not c.has_section("Autologin"):
+    c.add_section("Autologin")
+c["Autologin"].update({"User": "quiosque", "Session": "inovatech-kiosk", "Relogin": "true"})
+with open("/etc/sddm.conf", "w") as f:
+    c.write(f, space_around_delimiters=False)
+PY

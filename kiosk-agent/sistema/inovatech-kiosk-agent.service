@@ -1,0 +1,11 @@
+# Serviço do usuário quiosque (systemd --user). Quem inicia é a sessão do quiosque
+# (kiosk-startup), depois de passar DISPLAY/XAUTHORITY ao systemd. Logs: journalctl --user -u inovatech-kiosk-agent
+[Unit]
+Description=Inova Tech OS: agente do quiosque (TV'sWEB)
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/inovatech/kiosk-agent/inovatech_agent.py
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=3
+KillMode=control-group

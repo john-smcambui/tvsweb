@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela única do app (FHD 1920x1080) com três estados: pareamento, status
+     e o aviso de sem conexão por cima. Mesmo visual do painel DVRweb: rack
+     escuro, cabo amarelo no topo e Barlow Condensed. -->
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/source/config.brs" />
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+
+  <children>
+    <Rectangle id="bg" width="1920" height="1080" color="0x1B1D1FFF" />
+    <Rectangle id="cabo" width="1920" height="8" color="0xE0701FFF" />
+    <Label id="brand" text="TV'sWEB" translation="[96,56]" color="0xECEEF0FF">
+      <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="48" />
+    </Label>
+    <Label id="version" translation="[1224,64]" width="600" horizAlign="right" color="0x9AA1A8FF">
+      <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="32" />
+    </Label>
+
+    <!-- mosaico ao vivo: Video em tela cheia, sem a interface da Roku (o app
+         desenha só a faixa de reconexão e o overlay do botão OK) -->
+    <Video id="video" translation="[0,0]" width="1920" height="1080" enableUI="false" visible="false" />
+
+    <!-- MediaWeb: um item por vez em tela cheia. Duas imagens para o fade (a de cima
+         aparece por cima da outra); o vídeo tem player próprio (o do mosaico fica intacto).
+         As imagens chegam do servidor já giradas e no tamanho da tela. -->
+    <Group id="mediaweb" visible="false">
+      <Rectangle width="1920" height="1080" color="0x000000FF" />
+      <Poster id="mwA" width="1920" height="1080" loadDisplayMode="scaleToFit" opacity="0" />
+      <Poster id="mwB" width="1920" height="1080" loadDisplayMode="scaleToFit" opacity="0" />
+      <Video id="mwVideo" width="1920" height="1080" enableUI="false" visible="false" />
+      <Animation id="mwFade" duration="0.6" easeFunction="linear">
+        <FloatFieldInterpolator id="mwFadeIn" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" />
+        <FloatFieldInterpolator id="mwFadeOut" key="[0.0, 1.0]" keyValue="[1.0, 0.0]" />
+      </Animation>
+    </Group>
+
+    <!-- pareamento: o código bem grande no centro -->
+    <Group id="pairing" visible="false">
+      <Label text="Código de pareamento" translation="[0,240]" width="1920" horizAlign="center" color="0x9AA1A8FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="44" />
+      </Label>
+      <Rectangle translation="[360,310]" width="1200" height="340" color="0x2A2D30FF" />
+      <Rectangle translation="[360,646]" width="1200" height="4" color="0xE0701FFF" />
+      <Label id="code" text="- - - - - -" translation="[360,310]" width="1200" height="340" horizAlign="center" vertAlign="center" color="0xFFFFFFFF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="240" />
+      </Label>
+      <LayoutGroup translation="[960,750]" layoutDirection="horiz" horizAlignment="center" vertAlignment="center" itemSpacings="[20]">
+        <Label text="Cadastre esta TV no painel: aba TVs" color="0xECEEF0FF">
+          <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="60" />
+        </Label>
+        <Poster uri="pkg:/images/arrow.png" width="60" height="60" />
+        <Label text="Parear TV" color="0xECEEF0FF">
+          <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="60" />
+        </Label>
+      </LayoutGroup>
+      <Label id="pairSub" translation="[0,840]" width="1920" horizAlign="center" color="0x9AA1A8FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="34" />
+      </Label>
+    </Group>
+
+    <!-- status/configuração: botão * sobre o mosaico; Back volta ao vídeo -->
+    <Group id="status" visible="false">
+      <Label id="tvName" translation="[96,170]" width="820" color="0xFFFFFFFF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="88" />
+      </Label>
+      <Label id="info" translation="[96,300]" width="820" wrap="true" lineSpacing="16" color="0xECEEF0FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="44" />
+      </Label>
+
+      <Label text="Mosaico 2x2" translation="[980,176]" color="0x9AA1A8FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" />
+      </Label>
+      <Rectangle translation="[980,230]" width="844" height="494" color="0x2A2D30FF" />
+      <Rectangle translation="[1396,708]" width="12" height="6" color="0xE0701FFF" />
+      <Rectangle translation="[994,244]" width="404" height="229" color="0x0E0F10FF" />
+      <Rectangle translation="[1406,244]" width="404" height="229" color="0x0E0F10FF" />
+      <Rectangle translation="[994,481]" width="404" height="229" color="0x0E0F10FF" />
+      <Rectangle translation="[1406,481]" width="404" height="229" color="0x0E0F10FF" />
+      <Label text="1" translation="[1008,252]" color="0x9AA1A8FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="30" /></Label>
+      <Label text="2" translation="[1420,252]" color="0x9AA1A8FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="30" /></Label>
+      <Label text="3" translation="[1008,489]" color="0x9AA1A8FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="30" /></Label>
+      <Label text="4" translation="[1420,489]" color="0x9AA1A8FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="30" /></Label>
+      <Label id="tile0" translation="[994,244]" width="404" height="229" horizAlign="center" vertAlign="center" wrap="true" color="0xECEEF0FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" /></Label>
+      <Label id="tile1" translation="[1406,244]" width="404" height="229" horizAlign="center" vertAlign="center" wrap="true" color="0xECEEF0FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" /></Label>
+      <Label id="tile2" translation="[994,481]" width="404" height="229" horizAlign="center" vertAlign="center" wrap="true" color="0xECEEF0FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" /></Label>
+      <Label id="tile3" translation="[1406,481]" width="404" height="229" horizAlign="center" vertAlign="center" wrap="true" color="0xECEEF0FF"><Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" /></Label>
+
+      <Label id="footer" translation="[96,880]" width="1728" wrap="true" color="0x9AA1A8FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="34" />
+      </Label>
+    </Group>
+
+    <!-- mensagens sem vídeo (ex.: mosaico vazio, MediaWeb sem arquivos) -->
+    <Group id="message" visible="false">
+      <Label id="messageText" translation="[160,440]" width="1600" height="200" horizAlign="center" vertAlign="center" wrap="true" color="0xECEEF0FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="72" />
+      </Label>
+      <Label id="messageSub" translation="[160,660]" width="1600" horizAlign="center" wrap="true" color="0x9AA1A8FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" />
+      </Label>
+    </Group>
+
+    <!-- botão OK sobre o vídeo: quem é esta TV (some em 5 s) -->
+    <Group id="osd" visible="false">
+      <Rectangle translation="[48,48]" width="820" height="230" color="0x1B1D1FE6" />
+      <Rectangle translation="[48,48]" width="8" height="230" color="0xE0701FFF" />
+      <Label id="osdName" translation="[84,70]" width="760" color="0xFFFFFFFF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="56" />
+      </Label>
+      <Label id="osdInfo" translation="[84,150]" width="760" wrap="true" lineSpacing="8" color="0xECEEF0FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" />
+      </Label>
+    </Group>
+
+    <!-- relógio de medição (segurar OK 2 s): hora da TV, sincronizada por NTP pela
+         própria Roku. Numa foto da TV, a diferença para o relógio do OSD da câmera
+         é a latência de ponta a ponta. Canto inferior esquerdo: no OSD padrão da
+         Hikvision a data fica no alto e o nome do canal embaixo à direita. -->
+    <Group id="clockOverlay" visible="false">
+      <Rectangle translation="[32,792]" width="780" height="200" color="0x000000E6" />
+      <Rectangle translation="[32,792]" width="8" height="200" color="0xE0701FFF" />
+      <Label text="Relógio da TV (NTP)" translation="[64,800]" color="0x9AA1A8FF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="32" />
+      </Label>
+      <Label id="clockText" translation="[64,836]" width="740" color="0xFFFFFFFF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="136" />
+      </Label>
+    </Group>
+
+    <!-- reconexão do vídeo: discreta, no canto, por cima do mosaico -->
+    <Group id="reconnect" visible="false">
+      <Rectangle translation="[1392,40]" width="488" height="64" color="0x000000B3" />
+      <Rectangle translation="[1392,40]" width="6" height="64" color="0xE0701FFF" />
+      <Label text="Reconectando câmeras..." translation="[1414,40]" width="460" height="64" vertAlign="center" color="0xFFFFFFFF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-500.ttf" size="36" />
+      </Label>
+    </Group>
+
+    <!-- sem conexão: faixa por cima de qualquer tela, some sozinha quando volta -->
+    <Group id="offline" visible="false">
+      <Rectangle translation="[0,968]" width="1920" height="112" color="0xAD2F25FF" />
+      <Label text="Sem conexão com o servidor, tentando novamente..." translation="[0,968]" width="1920" height="112" horizAlign="center" vertAlign="center" color="0xFFFFFFFF">
+        <Font role="font" uri="pkg:/fonts/BarlowCondensed-700.ttf" size="46" />
+      </Label>
+    </Group>
+
+    <Timer id="pollTimer" repeat="true" />
+    <Timer id="heartbeatTimer" repeat="true" />
+    <Timer id="retryTimer" repeat="false" />
+    <Timer id="reconnectTimer" repeat="false" />
+    <Timer id="watchTimer" repeat="true" />
+    <Timer id="osdTimer" repeat="false" duration="5" />
+    <Timer id="okHoldTimer" repeat="false" />
+    <Timer id="clockTimer" repeat="true" duration="0.033" />
+    <Timer id="mwTimer" repeat="false" />
+    <Timer id="mwRetryTimer" repeat="false" duration="15" />
+  </children>
+</component>
