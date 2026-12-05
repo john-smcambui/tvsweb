@@ -19,7 +19,7 @@ dos DVRs (ver [docs/OPERACAO.md](docs/OPERACAO.md#quiosques-pcs-em-modo-quiosque
 - Um **PostgreSQL** já existente numa rede Docker (`DVRWEB_DOCKER_NETWORK`), com banco e
   usuário próprios para o TV'sWEB (o compose não sobe Postgres: foi feito para dividir o do
   DVRweb num servidor com pouca RAM).
-- O **DVRweb** (repositório irmão) para o catálogo de DVRs/câmeras (API interna) e os mosaicos
+- O [DVRweb](https://github.com/) para o catálogo de DVRs/câmeras (API interna) e os mosaicos
   das telas de inibição.
 - Um gateway que faça o login e publique só as rotas públicas do app e do agente (exemplo de
   regras em [docs/OPERACAO.md](docs/OPERACAO.md#gateway-rotas-do-app-sem-login)).

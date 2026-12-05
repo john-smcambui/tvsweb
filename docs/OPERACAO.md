@@ -638,7 +638,7 @@ O `X-Auth-Role` só funciona direto na API local (127.0.0.1): pelo gateway ele �
 `X-Auth-Role` forjado e espera `401`).
 
 **Agente do PC:** [`kiosk-agent/`](../kiosk-agent/README.md) (Linux, Python só com a biblioteca
-padrão), já instalado na imagem **Inova Tech OS** (repositório **inovatech-os**):
+padrão), já instalado na imagem **Inova Tech OS** ([`inovatech-SO/`](../../inovatech-SO/README.md)):
 pareia, guarda o token, heartbeat a cada 30 s, recarrega a config quando `config_version`
 muda, reabre a aplicação que cai (3/10/30 s) e manda `estado: "erro: <motivo>"` quando não
 consegue mantê-la aberta. Aplicação nativa recebe `INOVATECH_SERVIDOR`/`INOVATECH_TOKEN` no
@@ -657,3 +657,7 @@ refazer a ISO; só sem pareamento. Endereços: teste `http://192.168.10.5:8088/t
   pedidos vencem em 10 min e são apagados pela própria API.
 - **Rotas antigas** (`/dvr/api/v1/tv/...`): tirar do gateway quando todas as TVs estiverem no
   app TV'sWEB (a coluna "Versão do app" mostra quem falta).
+
+## Visual INOVA-SO (teste, 04/12/2026)
+
+`frontend/inova.css` (barra marinho, topo com linha em degradê, números em cartões) e `/_portal/inova-apps.css` do gateway. A logo do INOVA-SO é o botão de recolher, o perfil fica no rodapé e o Sair volta aos aplicativos. Detalhes no documento do INOVA-SO.

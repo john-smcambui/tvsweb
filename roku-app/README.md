@@ -173,3 +173,17 @@ app volta sozinho para o pareamento.
   BrighterScript e o lado do servidor foi testado simulando a TV.
 - **Registry:** a playlist guardada fica no registry (limite da Roku: 16 KB por app). Cabe
   com folga uns 60 itens; playlists muito maiores deixam de ser guardadas para uso sem servidor.
+
+## Segurança
+
+Encontrou uma falha? Não abra issue pública: escreva para o autor pelo perfil do GitHub.
+Nunca publique `.env`, a pasta de segredos nem dumps do banco.
+
+## Licença
+
+[GNU AGPL-3.0](LICENSE). Você pode usar, estudar, modificar e redistribuir; quem oferecer uma
+versão modificada como serviço na rede precisa publicar o código dessa versão sob a mesma
+licença.
+
+Autor: John Lucky (Inova Tech). Projeto criado para a operação de uma rede de supermercados;
+nomes de empresa, lojas, DVRs e endereços nesta versão pública são exemplos.

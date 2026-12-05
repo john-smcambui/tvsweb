@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TV'sWEB | Exemplo</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%232a2d30'/%3E%3Crect x='4' y='6' width='16' height='10' rx='1' fill='none' stroke='%23e0701f' stroke-width='2'/%3E%3Crect x='9' y='18' width='6' height='2' fill='%23e0701f'/%3E%3C/svg%3E" />
+<title>TV'sWEB</title>
+<link rel="icon" type="image/png" href="/inova/favicon.png">
 <!-- CSS estático do Tailwind v3 (o mesmo processo do DVRweb). Depois de usar
      classes novas: npx tailwindcss@3 -i input.css -o styles.css --minify -->
 <link rel="stylesheet" href="styles.css?v=3" />
+<link rel="stylesheet" href="/_portal/inova-apps.css" />
+<link rel="stylesheet" href="inova.css" />
 </head>
 <body class="bg-slate-50 text-slate-800 h-screen overflow-hidden">
   <div class="flex h-full">
@@ -15,16 +17,10 @@
 
     <aside id="sidebar" class="w-[260px] shrink-0 text-white flex flex-col transition-all duration-300 overflow-hidden fixed inset-y-0 left-0 z-40 -translate-x-full sm:static sm:translate-x-0">
       <div id="sidebar-header" class="flex items-center gap-2">
-        <button id="btn-sidebar-toggle" title="Minimizar menu" class="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg hover:bg-white/10 text-white">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
+        <button id="btn-sidebar-toggle" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu" class="ip-logo"><img class="ip-marca-img" src="/inova/marca.webp" alt="INOVA-SO"></button>
         <div id="sidebar-brand" class="nav-label flex items-center gap-2 overflow-hidden whitespace-nowrap">
-          <div class="dvr-brand-icon flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8"/><path d="M12 17v3.5"/><path d="M10 8.5l4.5 2.5-4.5 2.5Z"/></svg>
-          </div>
           <div class="leading-tight">
             <p class="dvr-brand-name">TV'sWEB</p>
-            <p class="dvr-brand-sub">TVs das lojas</p>
           </div>
         </div>
       </div>
@@ -53,7 +49,8 @@
       </nav>
 
       <div id="sidebar-foot" class="px-3 py-4 space-y-2">
-        <a id="btn-exit-portal" href="/" title="Sair (voltar para as aplicações)" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
+        <button type="button" class="ip-perfil" data-inova-perfil aria-haspopup="true" aria-expanded="false" aria-label="Seu perfil"><span class="ip-av"></span><span class="ip-txt"><b></b><small></small></span></button>
+        <a id="btn-exit-portal" href="/inova/" title="Voltar aos aplicativos" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white whitespace-nowrap">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
           <span class="nav-label">Sair</span>
         </a>

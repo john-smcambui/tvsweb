@@ -56,7 +56,7 @@ sudo ./install.sh --pacotes      # mpv, intel-media-va-driver, i965-va-driver, m
 cd ../kiosk-agent && sudo ./install.sh
 ```
 
-A ISO do Inova Tech OS (`build-iso.sh` do repositório inovatech-os) já vem com tudo isso.
+A ISO do Inova Tech OS (`inovatech-SO/build-iso.sh`) já vem com tudo isso.
 
 4. **Mosaico do DVRweb v2** (telas de inibição): o quiosque pode apontar para um mosaico
    criado no DVRweb v2 (até 4 câmeras, main). Mesma rota, mesmo formato, com `camera_id` e
@@ -130,3 +130,17 @@ quiosques. Hoje o DVRweb guarda **um** usuário por DVR (o mesmo do monitorament
 pede um campo novo no DVRweb ("usuário RTSP de visualização"), devolvido pela API interna
 `/internal/v1/dvrs/{id}/rtsp` no lugar do principal. Fica como pendência, junto com passar o
 gateway a HTTPS.
+
+## Segurança
+
+Encontrou uma falha? Não abra issue pública: escreva para o autor pelo perfil do GitHub.
+Nunca publique `.env`, a pasta de segredos nem dumps do banco.
+
+## Licença
+
+[GNU AGPL-3.0](LICENSE). Você pode usar, estudar, modificar e redistribuir; quem oferecer uma
+versão modificada como serviço na rede precisa publicar o código dessa versão sob a mesma
+licença.
+
+Autor: John Lucky (Inova Tech). Projeto criado para a operação de uma rede de supermercados;
+nomes de empresa, lojas, DVRs e endereços nesta versão pública são exemplos.

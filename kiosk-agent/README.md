@@ -3,7 +3,7 @@
 Roda no PC do quiosque (Linux) e fala com o TV'sWEB (aba **Quiosques**, rotas
 `/tv/api/v1/kiosk/*`). Um arquivo Python só com a biblioteca padrão: nada de pip, cabe em
 PC fraco. A imagem pronta do sistema está em
-no repositório **inovatech-os**.
+[`inovatech-SO/`](../../inovatech-SO/README.md).
 
 ```
 kiosk-agent/
@@ -76,3 +76,17 @@ servidor, e a tela local (inclusive path traversal → 404).
 Na tela de pareamento (ou na de "Sem conexão"), tecle **F2** ou clique em SERVIDOR, digite o endereço do TV'sWEB (ex.: `http://192.168.10.5/tv`) e Enter. O agente testa o endereço antes de salvar (se não responder, oferece "Salvar mesmo assim"); campo vazio volta ao padrão. Só funciona enquanto o quiosque **não está pareado**: pareado, despareie no painel primeiro.
 
 Ordem de prioridade: `inovatech.servidor=` no GRUB > digitado na tela (`/etc/inovatech/servidor`, dono quiosque, 0600) > `agent.conf`.
+
+## Segurança
+
+Encontrou uma falha? Não abra issue pública: escreva para o autor pelo perfil do GitHub.
+Nunca publique `.env`, a pasta de segredos nem dumps do banco.
+
+## Licença
+
+[GNU AGPL-3.0](LICENSE). Você pode usar, estudar, modificar e redistribuir; quem oferecer uma
+versão modificada como serviço na rede precisa publicar o código dessa versão sob a mesma
+licença.
+
+Autor: John Lucky (Inova Tech). Projeto criado para a operação de uma rede de supermercados;
+nomes de empresa, lojas, DVRs e endereços nesta versão pública são exemplos.

@@ -29,7 +29,7 @@ tvsweb/
 ├── roku-app/               app Roku TV'sWEB (build.sh, deploy.sh, README)
 ├── kiosk-agent/            agente Linux dos quiosques (Python, só stdlib) + instalação; testes: python3 -m unittest discover -s tests
 ├── kiosk-mosaic/           visualizador de câmeras ao vivo do quiosque (Python + mpv); testes: python3 -m unittest discover -s tests
-├── tools/                  bench_mosaico.sh (mede o mosaico: CPU, latência)
+├── tools/                  bench_mosaico.sh
 └── docs/                   OPERACAO.md (operação) e este guia
 ```
 
